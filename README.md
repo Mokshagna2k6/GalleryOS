@@ -25,6 +25,11 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm dev                   # web on :3000, API on :3001 (GET /health)
 ```
 
+## Deploy
+
+Merges to `main` deploy to staging from CI: migrations, then the API, then the web app. Setup and rollback are
+in [docs/runbooks/deploy.md](docs/runbooks/deploy.md).
+
 ## Contributing
 
 Work in your fork on a `feat/…`, `fix/…` or `chore/…` branch and open a pull request into `main`. CI must pass.
