@@ -3,7 +3,7 @@ BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SELECT plan(14);
 
-SELECT is((SELECT count(*)::int FROM role_permissions), 243, 'the §6.5 matrix is seeded');
+SELECT is((SELECT count(*)::int FROM role_permissions), 255, 'the §6.5 matrix is seeded, 11 grants for challans and 1 for bank details');
 SELECT is((SELECT array_agg(r.code || ':' || rp.mode ORDER BY r.code) FROM role_permissions rp
            JOIN roles r ON r.id = rp.role_id WHERE rp.permission_key = 'inventory.link.write'),
           ARRAY['CUR:allow','DIR:allow','INT:draft','MGR:allow','MKT:allow','OWN:allow','REG:allow'],
@@ -41,8 +41,8 @@ GRANT app TO current_user WITH INHERIT FALSE, SET TRUE;
 SET LOCAL ROLE app;
 
 -- A visitor: no tenant set.
-SELECT results_eq($$SELECT gallery_name, target_type FROM open_short_link('AAAA2222', 'qr', false)$$,
-                  $$VALUES ('Gallery A', 'artwork')$$, 'a visitor opens a link without a tenant');
+SELECT results_eq($$SELECT gallery_name, target_type, channel, placement FROM open_short_link('AAAA2222', 'qr', false)$$,
+                  $$VALUES ('Gallery A', 'artwork', 'wall', 'label')$$, 'a visitor opens a link without a tenant, and the page knows where it was put');
 SELECT is_empty($$SELECT * FROM open_short_link('ZZZZ9999', 'qr', false)$$, 'an unknown code opens nothing');
 SELECT is_empty($$SELECT * FROM open_short_link('BBBB3333', 'qr', false)$$,
                 'a suspended gallery''s links open nothing');

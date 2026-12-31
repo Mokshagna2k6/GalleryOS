@@ -123,8 +123,9 @@
     "enabled": true,
     // Port to use for the email testing server web interface.
     "port": 54324,
+    // The API sends its own emails here (SMTP_URL in apps/api/.env).
+    "smtp_port": 54325,
     // Uncomment to expose additional ports for testing user applications that send emails.
-    // "smtp_port": 54325,
     // "pop3_port": 54326,
     // "admin_email": "admin@email.com",
     // "sender_name": "Admin",
@@ -257,8 +258,9 @@
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
-      // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // If enabled, users need to confirm their email address before signing in. Never switch it off, here or in a hosted
+      // project ("Confirm email"): without it, double_confirm_changes is ignored, and an open session is enough to take an account over.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -282,13 +284,23 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Sign-in sends a one-time code, never a link (S-PUB-21). New accounts get the confirmation email.
+      // Hosted projects: paste the same subject and template in Authentication, Emails.
+      "template": {
+        "magic_link": {
+          "subject": "Your Gallery OS sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        },
+        "confirmation": {
+          "subject": "Your Gallery OS sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        },
+        // Goes to the old address and the new one, each with its own code.
+        "email_change": {
+          "subject": "Your code to change your Gallery OS email",
+          "content_path": "./supabase/templates/change-email.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -355,8 +367,8 @@
 
       // Control MFA via App Authenticator (TOTP)
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging
